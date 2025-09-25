@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+{% block title %}Transakcje - Budżet domowy{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <h1 class="h3 mb-0">Transakcje</h1>
+  <div class="btn-group" role="group">
+    <a href="{{ url_for('main.transactions') }}" class="btn btn-outline-secondary{% if not filter_type %} active{% endif %}">Wszystkie</a>
+    <a href="{{ url_for('main.transactions', type='income') }}" class="btn btn-outline-success{% if filter_type == 'income' %} active{% endif %}">Dochody</a>
+    <a href="{{ url_for('main.transactions', type='expense') }}" class="btn btn-outline-danger{% if filter_type == 'expense' %} active{% endif %}">Koszty</a>
+    <a href="{{ url_for('main.transactions', type='saving') }}" class="btn btn-outline-info{% if filter_type == 'saving' %} active{% endif %}">Oszczędności</a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-xl-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-light">Dodaj transakcję</div>
+      <div class="card-body">
+        <form action="{{ url_for('main.add_transaction') }}" method="post" class="needs-validation" novalidate>
+          <div class="mb-3">
+            <label for="type" class="form-label">Rodzaj</label>
+            <select class="form-select" id="type" name="type" required>
+              <option value="income">Dochody</option>
+              <option value="expense" selected>Koszty</option>
+              <option value="saving">Oszczędności</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label for="category" class="form-label">Kategoria</label>
+            <input
+              class="form-control"
+              list="categoryOptions"
+              id="category"
+              name="category"
+              placeholder="np. Wynagrodzenie"
+              required
+            />
+            <datalist id="categoryOptions">
+              {% for type, category_list in categories_by_type.items() %}
+                {% for category in category_list %}
+                  <option value="{{ category.name }}">{{ {'income': 'Dochody', 'expense': 'Koszty', 'saving': 'Oszczędności'}[type] }}</option>
+                {% endfor %}
+              {% endfor %}
+            </datalist>
+          </div>
+          <div class="mb-3">
+            <label for="subcategory" class="form-label">Podkategoria</label>
+            <input type="text" class="form-control" id="subcategory" name="subcategory" placeholder="np. Premia" />
+          </div>
+          <div class="mb-3">
+            <label for="description" class="form-label">Opis</label>
+            <input type="text" class="form-control" id="description" name="description" required />
+          </div>
+          <div class="mb-3">
+            <label for="amount" class="form-label">Kwota</label>
+            <input type="number" step="0.01" class="form-control" id="amount" name="amount" required />
+          </div>
+          <div class="mb-3">
+            <label for="date" class="form-label">Data</label>
+            <input type="date" class="form-control" id="date" name="date" required />
+          </div>
+          <div class="d-grid">
+            <button type="submit" class="btn btn-primary">Dodaj</button>
+          </div>
+        </form>
+        <hr />
+        <form action="{{ url_for('main.upload_transactions') }}" method="post" enctype="multipart/form-data">
+          <div class="mb-3">
+            <label for="file" class="form-label">Import z Excela</label>
+            <input class="form-control" type="file" id="file" name="file" accept=".xls,.xlsx" required />
+            <div class="form-text">
+              Wymagane kolumny: data, transakcja, kwota, kategoria, podkategoria.
+            </div>
+          </div>
+          <div class="d-grid">
+            <button type="submit" class="btn btn-outline-secondary">Prześlij plik</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-8">
+    <div class="card shadow-sm">
+      <div class="card-header bg-light d-flex justify-content-between align-items-center">
+        <span>Lista transakcji</span>
+        <span class="text-muted small">Łącznie: {{ transactions|length }}</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Data</th>
+              <th>Rodzaj</th>
+              <th>Kategoria</th>
+              <th>Podkategoria</th>
+              <th>Opis</th>
+              <th class="text-end">Kwota (zł)</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for transaction in transactions %}
+              <tr>
+                <td>{{ transaction.date.strftime('%Y-%m-%d') }}</td>
+                <td>
+                  <span class="badge bg-{% if transaction.type == 'income' %}success{% elif transaction.type == 'saving' %}info{% else %}danger{% endif %}">
+                    {{ {'income': 'Dochody', 'expense': 'Koszty', 'saving': 'Oszczędności'}[transaction.type] }}
+                  </span>
+                </td>
+                <td>{{ transaction.category.name }}</td>
+                <td>{{ transaction.subcategory or '-' }}</td>
+                <td>{{ transaction.description }}</td>
+                <td class="text-end">{{ transaction.amount | float | round(2) }}</td>
+                <td class="text-end">
+                  <form action="{{ url_for('main.delete_transaction', transaction_id=transaction.id) }}" method="post" onsubmit="return confirm('Czy na pewno usunąć tę transakcję?');">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Usuń</button>
+                  </form>
+                </td>
+              </tr>
+            {% else %}
+              <tr>
+                <td colspan="7" class="text-center text-muted py-4">Brak transakcji do wyświetlenia.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
