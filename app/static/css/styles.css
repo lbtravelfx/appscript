@@ -1,0 +1,91 @@
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg-color: #f8f9fa;
+  --card-bg: #ffffff;
+  --text-color: #212529;
+  --border-color: rgba(0, 0, 0, 0.125);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg-color: #1e1f23;
+  --card-bg: #2a2b31;
+  --text-color: #f8f9fa;
+  --border-color: rgba(255, 255, 255, 0.15);
+}
+
+body {
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.card,
+.table,
+.navbar,
+.alert,
+.btn,
+.form-control,
+.form-select,
+.list-group-item {
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+[data-theme='dark'] .card,
+[data-theme='dark'] .list-group-item,
+[data-theme='dark'] .table,
+[data-theme='dark'] .form-control,
+[data-theme='dark'] .form-select {
+  background-color: var(--card-bg);
+  color: var(--text-color);
+  border-color: var(--border-color);
+}
+
+[data-theme='dark'] .navbar {
+  background-color: #0d6efd !important;
+}
+
+[data-theme='dark'] .table thead {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+[data-theme='dark'] .table-hover tbody tr:hover {
+  color: var(--text-color);
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+[data-theme='dark'] .alert {
+  background-color: rgba(255, 255, 255, 0.08);
+  color: var(--text-color);
+  border-color: var(--border-color);
+}
+
+[data-theme='dark'] .bg-light {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+[data-theme='dark'] .bg-body-tertiary {
+  background-color: rgba(0, 0, 0, 0.2) !important;
+}
+
+.table thead th {
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+}
+
+.flash-container {
+  position: sticky;
+  top: 1rem;
+  z-index: 1080;
+}
+
+.navbar .btn {
+  white-space: nowrap;
+}
+
+.card-title {
+  font-weight: 600;
+}

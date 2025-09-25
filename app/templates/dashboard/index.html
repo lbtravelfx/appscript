@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard - Budżet domowy{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+  <h1 class="h3 mb-0">Przegląd budżetu</h1>
+  <form class="d-flex align-items-center gap-2" method="get">
+    <label for="month" class="form-label mb-0">Miesiąc</label>
+    <input
+      type="month"
+      class="form-control"
+      id="month"
+      name="month"
+      value="{{ selected_month.strftime('%Y-%m') }}"
+    />
+    <button type="submit" class="btn btn-outline-primary">Pokaż</button>
+  </form>
+</div>
+
+<div class="row g-4 mb-4">
+  {% for type, label, icon, variant in [
+    ('income', 'Dochody', 'bi bi-graph-up-arrow', 'success'),
+    ('expense', 'Koszty', 'bi bi-cash-stack', 'danger'),
+    ('saving', 'Oszczędności', 'bi bi-piggy-bank', 'info'),
+  ] %}
+    <div class="col-md-4">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start mb-3">
+            <div>
+              <h5 class="card-title">{{ label }}</h5>
+              <p class="card-text text-muted mb-0">Bieżący miesiąc</p>
+            </div>
+            <span class="badge bg-{{ variant }} rounded-pill fs-6">
+              {{ monthly_totals[type] | float | round(2) }} zł
+            </span>
+          </div>
+          <form class="small" action="{{ url_for('main.update_budget') }}" method="post">
+            <input type="hidden" name="month" value="{{ selected_month.strftime('%Y-%m') }}" />
+            <input type="hidden" name="type" value="{{ type }}" />
+            <div class="mb-2">
+              <label class="form-label">Budżet na miesiąc</label>
+              <div class="input-group input-group-sm">
+                <span class="input-group-text">zł</span>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  class="form-control"
+                  name="amount"
+                  value="{{ monthly_budgets[type].amount if monthly_budgets[type] else '' }}"
+                />
+                <button class="btn btn-outline-secondary" type="submit">Zapisz</button>
+              </div>
+            </div>
+            {% if monthly_budgets[type] %}
+              <p class="mb-0 text-muted">
+                Wykorzystanie: {{ (monthly_totals[type] / monthly_budgets[type].amount * 100) | round(1) if monthly_budgets[type].amount else 0 }}%
+              </p>
+            {% endif %}
+          </form>
+        </div>
+        <div class="card-footer text-muted small">
+          Od początku: {{ overall_totals[type] | float | round(2) }} zł
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card shadow-sm h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Historia miesięczna</span>
+      </div>
+      <div class="card-body">
+        <canvas id="historyChart" height="260"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card shadow-sm h-100">
+      <div class="card-header">Najważniejsze kategorie ({{ selected_month.strftime('%B %Y') }})</div>
+      <div class="card-body">
+        {% if category_breakdown %}
+          <ul class="list-group list-group-flush">
+            {% for name, type, total in category_breakdown %}
+              <li class="list-group-item d-flex justify-content-between align-items-center">
+                <div>
+                  <strong>{{ name }}</strong>
+                  <div class="text-muted small">{{ {'income': 'Dochody', 'expense': 'Koszty', 'saving': 'Oszczędności'}[type] }}</div>
+                </div>
+                <span>{{ total | float | round(2) }} zł</span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-muted mb-0">Brak danych w wybranym okresie.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script>
+    const historyData = {{ history_map | tojson }};
+    const labels = Object.keys(historyData);
+    const incomeData = labels.map((label) => historyData[label].income || 0);
+    const expenseData = labels.map((label) => historyData[label].expense || 0);
+    const savingData = labels.map((label) => historyData[label].saving || 0);
+
+    const ctx = document.getElementById('historyChart');
+    if (ctx && labels.length) {
+      new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Dochody',
+              data: incomeData,
+              borderColor: '#198754',
+              backgroundColor: 'rgba(25, 135, 84, 0.2)',
+              tension: 0.3,
+            },
+            {
+              label: 'Koszty',
+              data: expenseData,
+              borderColor: '#dc3545',
+              backgroundColor: 'rgba(220, 53, 69, 0.2)',
+              tension: 0.3,
+            },
+            {
+              label: 'Oszczędności',
+              data: savingData,
+              borderColor: '#0dcaf0',
+              backgroundColor: 'rgba(13, 202, 240, 0.2)',
+              tension: 0.3,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: {
+            intersect: false,
+            mode: 'index',
+          },
+          scales: {
+            y: {
+              ticks: {
+                callback: (value) => `${value} zł`,
+              },
+            },
+          },
+        },
+      });
+    }
+  </script>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Rejestracja - Budżet domowy{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6 col-lg-5">
+    <div class="card shadow-sm">
+      <div class="card-header bg-success text-white">Rejestracja</div>
+      <div class="card-body">
+        <form method="post" novalidate>
+          <div class="mb-3">
+            <label for="email" class="form-label">E-mail</label>
+            <input type="email" class="form-control" id="email" name="email" required autofocus />
+          </div>
+          <div class="mb-3">
+            <label for="password" class="form-label">Hasło</label>
+            <input type="password" class="form-control" id="password" name="password" required />
+          </div>
+          <div class="mb-3">
+            <label for="confirm_password" class="form-label">Powtórz hasło</label>
+            <input type="password" class="form-control" id="confirm_password" name="confirm_password" required />
+          </div>
+          <div class="d-grid">
+            <button type="submit" class="btn btn-success">Załóż konto</button>
+          </div>
+        </form>
+      </div>
+      <div class="card-footer text-center">
+        <small>Masz już konto? <a href="{{ url_for('auth.login') }}">Zaloguj się</a>.</small>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
